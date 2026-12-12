@@ -195,49 +195,68 @@ A notebook that does not run gets no marks for building, evaluation or testing. 
 # 📑 Group README Template
 
 Each pair must include a `README.md` file inside their folder. Use this format:
-
 ## 1. Group Information
-- **Group Name:**
-- **Members:**
-- **Topic:**
-- **Video Link:**
+- **Group Name:** Individual (no partner)
+- **Members:** Añonuevo, Jake Arvey S.
+- **Topic:** Star Player in the 2026 FIFA World Cup (Theme: Entertainment)
+- **Video Link:** `[PASTE YOUR YOUTUBE (UNLISTED) OR GOOGLE DRIVE LINK HERE]`
 
 ## 2. Dataset
-- **Dataset Title:**
-- **Source (URL or reference):**
-- **Where the cleaned file came from:** (your midterm folder)
-- **Number of rows and columns after cleaning:**
+- **Dataset Title:** FIFA World Cup 2026 Player Performance
+- **Source (URL or reference):** https://www.kaggle.com/datasets/rauffauzanrambe/fifa-world-cup-2026-player-performance-dataset
+- **Where the cleaned file came from:** My midterm project (`Anonuevo_StarPlayer`, notebook `StarPlayer_Midterm_Anonuevo.ipynb`). The file is the player-level table `worldcup2026_players_star.csv`, saved as `data/cleaned_dataset.csv`.
+- **Number of rows and columns after cleaning:** 1,248 rows x 17 columns (one row per player who played at least one match). The raw match-level data had 54,600 rows x 75 columns.
 
 ## 3. The Prediction Problem
-- **Target column:**
-- **Input columns:**
-- **Is this a number or a class?**
+- **Target column:** `log_market_value` (the log of `market_value_eur`)
+- **Input columns:** `age`, `avg_rating`, `avg_creativity`, `avg_clutch`, `goals`, `assists`, `matches`, `motm`, and `position` (one-hot encoded).
+- **Left out:** `star_score` and `is_star` (built from the target, so they would leak the answer), `market_value_eur` (same target in euros), `goal_contributions` (just goals + assists), and identifier columns.
+- **Is this a number or a class?** A number (market value in euros, modelled on the log scale).
 
 ## 4. Model
-- **Model used:**
-- **Why this model fits our target column:** (2 or 3 sentences)
-- **Feature scaling used:** yes or no, and why
+- **Model used:** Linear Regression (scikit-learn)
+- **Why this model fits our target column:** The target is a continuous number, so Linear Regression is the right kind of model. In the midterm, rating and log market value were strongly correlated (r = 0.80), which suggests a roughly straight-line relationship. I use the log of market value because the raw value is heavily right-skewed (skew 2.98 raw vs 0.23 after log).
+- **Feature scaling used:** None. Linear Regression gives the same predictions with or without scaling, and keeping the original units makes the coefficients easier to read. No scaler means no risk of test data leaking into training.
 
 ## 5. Results
-- **Metrics:** (R squared and adjusted R squared, or confusion matrix and accuracy)
-- **What the numbers mean for our topic:** (2 or 3 sentences)
-- Embed your result images here:
-  ```markdown
-  ![Metrics](results/metrics.png)
-  ```
+- **Metrics (test set, 250 players, 11 inputs):**
+  - R squared = **0.7169**
+  - Adjusted R squared = **0.7038**
+  - MAE = 0.49 log units (about EUR 10.8 million) and RMSE = 0.62 log units
+- **What the numbers mean for our topic:** The model explains about 72% of the variation in market value for players it has not seen, so performance, age and position do predict value fairly well. The typical error (about EUR 10.8 million) is as large as the median market value (EUR 10.2 million), so it is good enough to rank players and estimate a rough value tier, but not to price a real transfer. It also underestimates the most valuable players, as the plot shows.
+
+![Metrics](results/metrics.png)
+
+![Actual vs predicted](results/actual_vs_predicted.png)
 
 ## 6. Testing on New Data
-- List each new data point, the input values, the prediction, and whether it makes sense.
+All inputs were chosen inside the real range of the dataset. The real market values have a median of EUR 10.2 million, a 90th percentile of EUR 50.6 million and a maximum of EUR 200 million.
+
+| # | Player | Inputs | Predicted market value | Makes sense? |
+|---|--------|--------|------------------------|--------------|
+| 1 | A (young star forward) | age 24, rating 7.4, creativity 75, clutch 60, 15 goals, 6 assists, 30 matches, 3 MOTM, Forward | EUR 111.7 million | Yes. Near-top rating and many goals put him far above the 90th percentile. Least certain, since the model underestimates top players. |
+| 2 | B (veteran defender) | age 31, rating 6.2, creativity 30, clutch 55, 1 goal, 2 assists, 26 matches, 0 MOTM, Defender | EUR 7.6 million | Yes. Median rating and no standout stats put him a little below the median player. |
+| 3 | C (reserve goalkeeper) | age 28, rating 6.0, creativity 30, clutch 54, 0 goals, 0 assists, 10 matches, 0 MOTM, Goalkeeper | EUR 4.2 million | Yes. Below-median rating, fewer matches, and goalkeepers have a lower baseline value. |
 
 ## 7. Limitations and Responsible Use
-- What this model should **not** be used for.
-- Who could be harmed if the prediction is wrong, and how badly.
-- What in the data could make the model unfair or biased.
-- What you would need before anyone could trust this in a real system.
+- **What this model should not be used for:** Real transfer fees, contract negotiations, scouting decisions or betting. It is a classroom model for exploring how performance relates to market value.
+- **Who could be harmed if the prediction is wrong, and how badly:** Players could be undervalued or overvalued in a discussion, and anyone who relied on the number for money decisions could lose out. In this project the harm is low because the model is only used for learning, but it would be serious in a real system.
+- **What in the data could make the model unfair or biased:**
+  - The dataset appears to be simulated (flat performance across dates, stage labels spread over the whole tournament), so it may not reflect the real football market.
+  - Goalkeepers have the most non-appearances (67%), so their data is thinner.
+  - Market value may already reflect nationality, club prestige or fame that the model cannot see.
+  - Position is the only group variable in the inputs, and the model may fit some positions better than others (see Step 9 of the notebook).
+- **What you would need before anyone could trust this in a real system:** Real match data, many more variables (injuries, contract length, club), checks of accuracy per position and per team, comparison with actual transfer fees, and review by football experts.
 
 ## 8. Key Insights
-- 3 to 5 main findings.
+1. **Average rating is the strongest input** for market value: each extra rating point raises the predicted log value by about 1.7. Age, matches and assists add almost nothing once performance is known.
+2. **Position matters after rating is accounted for.** Compared with defenders, forwards are valued about 0.16 log units higher, while goalkeepers are about 0.22 lower and midfielders about 0.07 lower.
+3. **The model is a rough estimator.** R squared is 0.72, but the typical error (about EUR 10.8 million) is as large as the median market value, and the model underestimates the most valuable players.
+4. **Goals have a slightly negative coefficient (-0.02)** even though goals and value go together. This is because goals are already captured by rating, so the two inputs overlap (multicollinearity).
+5. **The data looks simulated,** so the findings describe this dataset and not necessarily the real football market.
 
 ## 9. How to Run
-- Open the notebook in Google Colab.
-- Install dependencies from `requirements.txt`.
+1. Open `notebooks/StarPlayer_Final_Anonuevo.ipynb` in Google Colab.
+2. Install dependencies from `requirements.txt` (`pip install -r requirements.txt`).
+3. Upload `data/cleaned_dataset.csv` when the notebook asks, then run all cells from top to bottom.
+4. 
