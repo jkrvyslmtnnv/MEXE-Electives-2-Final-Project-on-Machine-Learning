@@ -259,4 +259,3 @@ All inputs were chosen inside the real range of the dataset. The real market val
 1. Open `notebooks/StarPlayer_Final_Anonuevo.ipynb` in Google Colab.
 2. Install dependencies from `requirements.txt` (`pip install -r requirements.txt`).
 3. Upload `data/cleaned_dataset.csv` when the notebook asks, then run all cells from top to bottom.
-4. 
