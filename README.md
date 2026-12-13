@@ -195,6 +195,8 @@ A notebook that does not run gets no marks for building, evaluation or testing. 
 # 📑 Group README Template
 
 Each pair must include a `README.md` file inside their folder. Use this format:
+# Star Player in the 2026 FIFA World Cup: Final Project (Machine Learning)
+
 ## 1. Group Information
 - **Group Name:** Individual (no partner)
 - **Members:** Añonuevo, Jake Arvey S.
@@ -216,7 +218,7 @@ Each pair must include a `README.md` file inside their folder. Use this format:
 ## 4. Model
 - **Model used:** Linear Regression (scikit-learn)
 - **Why this model fits our target column:** The target is a continuous number, so Linear Regression is the right kind of model. In the midterm, rating and log market value were strongly correlated (r = 0.80), which suggests a roughly straight-line relationship. I use the log of market value because the raw value is heavily right-skewed (skew 2.98 raw vs 0.23 after log).
-- **Feature scaling used:** None. Linear Regression gives the same predictions with or without scaling, and keeping the original units makes the coefficients easier to read. No scaler means no risk of test data leaking into training.
+- **Feature scaling used:** No. Linear Regression gives the same predictions with or without scaling, and keeping the original units makes the coefficients easier to read. No scaler means no risk of test data leaking into training.
 
 ## 5. Results
 - **Metrics (test set, 250 players, 11 inputs):**
@@ -245,7 +247,7 @@ All inputs were chosen inside the real range of the dataset. The real market val
   - The dataset appears to be simulated (flat performance across dates, stage labels spread over the whole tournament), so it may not reflect the real football market.
   - Goalkeepers have the most non-appearances (67%), so their data is thinner.
   - Market value may already reflect nationality, club prestige or fame that the model cannot see.
-  - Position is the only group variable in the inputs, and the model may fit some positions better than others (see Step 9 of the notebook).
+  - The model fits some positions better than others. On the test set the average error is higher for goalkeepers (0.57 log units) and defenders (0.52) than for forwards (0.47) and midfielders (0.46) (see Step 9 of the notebook).
 - **What you would need before anyone could trust this in a real system:** Real match data, many more variables (injuries, contract length, club), checks of accuracy per position and per team, comparison with actual transfer fees, and review by football experts.
 
 ## 8. Key Insights
